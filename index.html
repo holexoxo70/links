@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Link Detector</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #1a1a2e;
+            color: #e0e0e0;
+            font-family: 'Segoe UI', sans-serif;
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+
+        .container {
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #00d4ff;
+        }
+
+        textarea {
+            width: 100%;
+            height: 150px;
+            background: #16213e;
+            border: 2px solid #0f3460;
+            border-radius: 8px;
+            color: #e0e0e0;
+            padding: 15px;
+            font-size: 14px;
+            resize: vertical;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        textarea:focus {
+            border-color: #00d4ff;
+        }
+
+        button {
+            margin-top: 15px;
+            padding: 12px 30px;
+            background: #00d4ff;
+            color: #1a1a2e;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        button:hover {
+            background: #00b8d4;
+        }
+
+        .results {
+            margin-top: 30px;
+        }
+
+        .results h2 {
+            color: #00d4ff;
+            margin-bottom: 15px;
+        }
+
+        .link-list {
+            list-style: none;
+        }
+
+        .link-list li {
+            padding: 10px 0;
+            border-bottom: 1px solid #0f3460;
+        }
+
+        .link-list a {
+            color: #00d4ff;
+            text-decoration: none;
+            word-break: break-all;
+        }
+
+        .link-list a:hover {
+            text-decoration: underline;
+        }
+
+        .count {
+            color: #888;
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔗 Link Detector</h1>
+
+        <textarea id="inputText" placeholder="Paste your text here... URLs will be auto-detected."></textarea>
+        <button onclick="detectLinks()">Detect Links</button>
+
+        <div class="results" id="results" style="display:none;">
+            <h2>Detected Links</h2>
+            <p class="count" id="count"></p>
+            <ul class="link-list" id="linkList"></ul>
+        </div>
+    </div>
+
+    <script>
+        function detectLinks() {
+            const text = document.getElementById('inputText').value;
+            const regex = /(https?:\/\/[^\s<>"']|www\.[^\s<>"']|mailto:[^\s<>"'])/gi;
+            const links = text.match(regex) || [];
+
+            const resultsDiv = document.getElementById('results');
+            const linkList = document.getElementById('linkList');
+            const count = document.getElementById('count');
+
+            linkList.innerHTML = '';
+
+            if (links.length === 0) {
+                resultsDiv.style.display = 'block';
+                count.textContent = 'No links found.';
+                return;
+            }
+
+            count.textContent = `${links.length} link(s) found.`;
+
+            links.forEach(link => {
+                const li = document.createElement('li');
+                const a = document.createElement('a');
+                a.href = link.startsWith('www.') ? 'https://' + link : link;
+                a.target = '_blank';
+                a.rel = 'noopener noreferrer';
+                a.textContent = link;
+                li.appendChild(a);
+                linkList.appendChild(li);
+            });
+
+            resultsDiv.style.display = 'block';
+        }
+    </script>
+</body>
+</html>   
