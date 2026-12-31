@@ -654,35 +654,33 @@ https://xhamster.desi/videos/meri-randi-biwi-ko-4-lund-chiye-chudai-ke-liye-xhjJ
 
         // Parse credentials (usr-/pass- tokens) that appear on the same line BEFORE a link
         function parseCredLines(text) {
-            const lines = text.split('\n');
-            const credMap = new Map(); // url -> { users: [], passes: [] }
-
-            for (const line of lines) {
-                // Find the link in this line
-                const linkRegex = /(?:https?:\/\/|ftp:\/\/|www\.)[^\s<>"']+|(?:[a-zA-Z0-9](?:[a-zA-Z0-9\-]*[a-zA-Z0-9])?\.)+[a-zA-Z]{2,63}(?:\/[^\s<>"']*)?/gi;
-                const linkMatch = linkRegex.exec(line);
-                if (!linkMatch) continue;
-
-                const url = linkMatch[0].replace(/[.,;!?]+$/, '');
-                // Get the portion BEFORE the link
-                const beforeLink = line.slice(0, linkMatch.index);
-
-                // Extract all usr- and pass- tokens from before-link portion
-                const users = [];
-                const passes = [];
-                const tokenRegex = /\b(usr|pass)-(\S+)/gi;
-                let tok;
-                while ((tok = tokenRegex.exec(beforeLink)) !== null) {
-                    if (tok[1].toLowerCase() === 'usr') users.push(tok[2]);
-                    else passes.push(tok[2]);
-                }
-
-                if (users.length > 0 || passes.length > 0) {
-                    credMap.set(url, { users, passes });
-                }
-            }
-            return credMap;
-        }
+		    const lines = text.split('\n');
+		    const credMap = new Map();
+		
+		    for (const line of lines) {
+		        const linkRegex = /(?:https?:\/\/|ftp:\/\/|www\.)[^\s<>"']+|(?:[a-zA-Z0-9](?:[a-zA-Z0-9\-]*[a-zA-Z0-9])?\.)+[a-zA-Z]{2,63}(?:\/[^\s<>"']*)?/gi;
+		        const linkMatch = linkRegex.exec(line);
+		        if (!linkMatch) continue;
+		
+		        const url = linkMatch[0].replace(/[.,;!?]+$/, '');
+		        // Scan the text AFTER the link for credentials
+		        const afterLink = line.slice(linkMatch.index + linkMatch[0].length);
+		
+		        const users = [];
+		        const passes = [];
+		        const tokenRegex = /\b(usr|pass)-(\S+)/gi;
+		        let tok;
+		        while ((tok = tokenRegex.exec(afterLink)) !== null) {
+		            if (tok[1].toLowerCase() === 'usr') users.push(tok[2]);
+		            else passes.push(tok[2]);
+		        }
+		
+		        if (users.length > 0 || passes.length > 0) {
+		            credMap.set(url, { users, passes });
+		        }
+		    }
+		    return credMap;
+		}   
 
         function copyToClipboard(text, btn) {
             navigator.clipboard.writeText(text).then(() => {
