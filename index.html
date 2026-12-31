@@ -13,7 +13,7 @@
             min-height: 100vh;
             padding: 40px 20px;
         }
-        .container { max-width: 750px; margin: 0 auto; }
+        .container { max-width: 900px; margin: 0 auto; }
         h1 { text-align: center; margin-bottom: 30px; color: #00d4ff; }
         textarea {
             width: 100%; height: 160px;
@@ -28,6 +28,7 @@
             transition: border-color 0.3s;
         }
         textarea:focus { border-color: #00d4ff; }
+        .btn-group { margin-top: 15px; }
         button {
             margin-top: 15px;
             padding: 12px 30px;
@@ -39,51 +40,610 @@
             font-weight: bold;
             cursor: pointer;
             transition: background 0.3s;
+            margin-right: 10px;
         }
         button:hover { background: #00b8d4; }
+        button.secondary { background: #e94560; color: #fff; }
+        button.secondary:hover { background: #c73650; }
         .results { margin-top: 30px; }
         .results h2 { color: #00d4ff; margin-bottom: 15px; }
         .count { color: #888; font-size: 14px; margin-bottom: 10px; }
-        .link-list { list-style: none; }
-        .link-list li {
-            padding: 10px 0;
-            border-bottom: 1px solid #0f3460;
-            word-break: break-all;
+        .link-card {
+            background: #16213e;
+            border: 1px solid #0f3460;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 15px;
         }
-        .link-list a {
+        .link-card a {
             color: #00d4ff;
             text-decoration: none;
+            word-break: break-all;
+            font-size: 14px;
         }
-        .link-list a:hover { text-decoration: underline; }
+        .link-card a:hover { text-decoration: underline; }
+        .creds-table {
+            width: 100%;
+            margin-top: 12px;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+        .creds-table th {
+            text-align: left;
+            color: #888;
+            font-weight: normal;
+            padding: 6px 10px;
+            border-bottom: 1px solid #0f3460;
+        }
+        .creds-table td {
+            padding: 6px 10px;
+            border-bottom: 1px solid #0f3460;
+        }
+        .creds-table tr:last-child td { border-bottom: none; }
+        .copy-btn {
+            background: #0f3460;
+            color: #e0e0e0;
+            border: 1px solid #00d4ff;
+            border-radius: 4px;
+            padding: 3px 10px;
+            font-size: 11px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .copy-btn:hover { background: #00d4ff; color: #1a1a2e; }
+        .copy-btn.copied { background: #4caf50; color: #fff; border-color: #4caf50; }
+        .no-creds { color: #555; font-size: 12px; margin-top: 8px; font-style: italic; }
     </style>
 </head>
 <body>
     <div class="container">
         <h1>🔗 Link Detector</h1>
+
         <textarea id="inputText" placeholder="Paste your text here..."></textarea>
-        <button onclick="detectLinks()">Detect Links</button>
+
+        <div class="btn-group">
+            <button onclick="detectLinks()">Detect from Input</button>
+            <button class="secondary" onclick="detectFromHardcoded()">Detect from Hardcoded C++ Code</button>
+        </div>
+
         <div class="results" id="results" style="display:none;">
             <h2>Detected Links</h2>
             <p class="count" id="count"></p>
-            <ul class="link-list" id="linkList"></ul>
+            <div id="linkList"></div>
         </div>
     </div>
 
     <script>
-        function extractLinks(text) {
-            // Single regex with alternation:
-            // 1st: protocol URLs (http, https, ftp) or www.
-            // 2nd: bare domains (catches .onion, example.com, etc.)
-            const regex = /(?:https?:\/\/|ftp:\/\/|www\.)[^\s<>"']+|(?:[a-zA-Z0-9](?:[a-zA-Z0-9\-]*[a-zA-Z0-9])?\.)+[a-zA-Z]{2,63}(?:\/[^\s<>"']*)?/gi;
+        // ─── Hardcoded multi-line C++ code ───────────────────────────
+        const hardcodedCppCode = `
 
+            	fwfwqtpi2ofmehzdxe3e2htqfmhwfciwivpnsztv7dvpuamhr72ktlqd.onion
+
+            	http://jgwe5cjqdbyvudjqskaajbfibfewew4pndx52dye7ug3mt3jimmktkid.onion/
+            	http://zqktlwiuavvvqqt4ybvgvi7tyo4hjl5xgfuvpdf6otjiycgwqbym2qad.onion/wiki/index.php/Main_Page
+
+            	http://zrwph5aqen4gndbu6ejfxgcctr4tcodj6krsc5nztncoo5l4sgi5zeqd.onion/
+            	http://wiki5mmem2jh3n4rkqxpplia2wkulatppzshhoe3vrya4kmt2jhfd7ad.onion/
+            	http://tordexu73joywapk2txdr54jed4imqledpcvcuf75qsas2gwdgksvnyd.onion/
+
+            	http://pornsnt2rx7o3cxip24i4rbcxcnv6i5x7olkoa72c5q57i6u3m4d6kid.onion/
+
+
+            	http://incognito2sjotqmbkys7wivkpq7d4a4tkpweoiqefk7mpf7uvyfalad.onion/   usr-lolitai  pass-lolitai123   pass-chairman
+            	http://xmh57jrknzkhv6y3ls3ubitzfqnkrwxhopf5aygthi7d6rplyvk3noyd.onion/cgi-bin/omega/omega
+            	http://torlinksge6enmcyyuxjpjkoouw4oorgdgeo7ftnq3zodj7g2zxi3kyd.onion/
+
+            	http://toponiibv4eo4pctlszgavni5ajzg7uvkd7e2xslkjmtcfqesjlsqpid.onion/cat.php?cat=adult&page=4
+            	http://anyvidzxfxuyh7a4xvvltij37fm46ctw44z6b673jf3ey2t6jhym5qyd.onion/   usr-Lolitai  pass-Lolitai123
+            	http://ejaculatelqqkdhpjvjzhjpuldfuup2q37cfgmf6eknikq5xkliep4yd.onion/   usr-Lolitai  pass-Lolitai123
+            	https://halocaty.ru/freePreview  usr-Lolitai  pass-Lolitai123
+            	http://teenhd.porn/video/fucked-complain-in-b-b-hidden-cam-part-2-cum.html
+            	https://teenhd.porn/video/18yo-teen-stepdaughter-gives-daddy-a-blowjob.html
+            	https://xhamster.com/videos/young-boy-hard-fuck-with-horny-desi-bbw-aunty-14897751
+            	https://www.hindixxx.club/married-bahan-ki-chudai-ki-hot-video/
+            	https://xhamster.com/videos/aunty-s-college-of-sex-education-xh3hU6B
+            	https://xhamster.com/videos/my-sexy-aunty-calls-me-wen-she-s-alone-at-home-and-wants-sex-xhQ8bnu
+            	https://xhamster.com/videos/indian-aunty-11370767
+            	https://xhamster.com/videos/tamil-aunty-516619
+            	https://xhamster.com/videos/desi-busty-bbw-indian-milf-part-1-3514852
+            	https://www.amateur8.com/videos/435609/stepmom-visit-stepson-daybed-and-riding-cowgirl-wench-big-beautiful-woman/?utm_source=iwank
+            	http://moreindianfuck.pro/video/pressed-boobs-crammer-teen/
+            	http://moreindianfuck.pro/video/watch-nimble-live-cam-elbow-lpar-https-colon-sol-sol-bit-period-ly-sol-37brxgq-rpar/
+            	http://a5veg4ktolq5en6hussu3mtxjsndtzhcof5os77xap7opys4khlcjtid.onion/
+            	http://loliworldlqyghoqkmkbfpqxgh3adozl4fcujne2gg46l4pvfngyp2qd.onion/video/siberian-mouse-studio-mashas-underage-blowjob/
+            	https://xxnxxindian.com/video/ladki-ki-chut-me-dala-danda-1170.html
+            	https://sexvideos.host/en/x-videos/extreme-facial-with-good-looking-indian-lady.html
+            	https://sexvideos.host/en/x-videos/cheating-teen-worships-that-juicy-penis-right-here.html
+
+				https://mypornwap.xyz/downloads/h/desi-aunty-fucked-by-young-boy-mp4
+            	https://youporner.net/best/videos-desi-aunty-boy-xnxx/
+            	https://onlyindianpornx.info/mov/70792/desi-aunty-fucked-by-her-own-son.html
+            	https://iporntv.net/download/46009579/susila-viji-fucked-by-me
+            	https://uporn.plus/movie/desi-indian-wife-fucked-hard-by-husband-on-honeymoon-scandal-mms.html
+            	https://mobile.twitter.com/HiJusthavefun/status/1487752013752397824?cxt=HHwWgMCr2d6kx6UpAAAA
+            	https://www.indianbfvideos.com/sexy-aunties-ki-threesome-clip/
+            	https://pornogids.bond/videos/468498/new-nepali-girl-frolicking-kid/
+            	https://xhamster.com/videos/gorgeous-indian-gf-blowjob-9103527
+            	https://xhamster.com/videos/blowjob-queen-7685173
+            	https://xhamster.desi/videos/real-sex-in-night-with-lover-in-flashlight-xhHQPAI
+            	https://xhamster19.desi/videos/desi-indian-porn-stars-real-cat-fight-behind-the-scenes-bts-turns-into-hardcore-fuck-full-movie-xhuCEdht
+            	https://youteenporn.net/gallery/step-breast-feed-observing-porn-hindi-homemade.html
+            	https://youteenporn.net/gallery/after-night-broadly-i-acquiesce-around-home-to-thing.html
+            	https://xhamster20.desi/videos/horny-indian-bhabhi-xhTP2pw
+            	https://xhamster20.desi/videos/aunty-ke-muh-main-lund-ghusaya-14602816
+            	https://xhamster20.desi/videos/cock-sucking-in-car-xhvbcSo
+            	https://xhamster20.desi/videos/couple-on-mood-xhRvbdI
+            	https://xhamster20.desi/videos/sri-lankan-girl-11830154
+            	https://hot-sex-tube.com/video.php?cat=aunty&u=aHR0cHM6Ly94aC52aWRlby94L3hoQ0IycUE~&c=aunty
+            	https://xhamster20.desi/videos/tere-pati-ko-dikha-dunga-sali-xhoTkv7
+            	https://xhamster20.desi/videos/doyel-s-birthday-treat-xhbv6oP?pb=
+            	
+            	https://twitter.com/i/status/1058696867159175174
+            	https://twitter.com/i/status/1655956218949832705
+            	https://twitter.com/i/status/1626341399984746497
+            	https://twitter.com/Rajagururaja11/status/1665767896008605700?s=20
+            	https://twitter.com/Perv__Ertt/status/1661158190359392256?s=20
+            	https://twitter.com/Suresh18608842/status/1633066535169433600?s=20
+            	https://twitter.com/Suresh18608842/status/1633066381502738439?s=20
+            	https://twitter.com/Suresh18608842/status/1633066424288833537?s=20
+            	https://twitter.com/i/status/1526989950259843072
+            	https://twitter.com/i/status/1626579921626693632
+
+				https://xxxvideo.link/en/vu/bigboob-tamil-teacher.html
+            	https://xxxxvideo.org/en/sexx-videos/106386.html
+            	https://sexvideos.host/en/x-videos/aunty-ne-aapne-naukar-ki-khadey-lund-pe-baith-kar-marvavey.html
+            	https://xnxxcom.xyz/en/xnxx-clip/239299.html
+
+
+            	https://xhamster20.desi/videos/old-indian-aunty-with-foreign-young-guy-2-xh1Z9rn
+            	https://xhamster20.desi/videos/old-indian-aunty-with-foreign-young-guy-3-xhWIMeh
+            	https://xhamster20.desi/videos/old-indian-aunty-with-foreign-young-guy-4-xhs3xAa
+
+            	https://www.xnxx.com/video-117vef86/old_lady_with_young_boy
+            	https://www.xnxx.com/video-fgn9v5d/fucking_hot_lonely_neighbour_indian_wife
+
+
+            	https://www.xnxx.xxx/video-xtc6l3f/missionary_and_gagging_face_fuck_of_indian_housewife
+            	https://sexvideos.host/en/x-videos/bangla-dude-turns-that-juciy-pussy-inside-out.html
+            	https://yourxxxvideos.pro/en/free-video/desi-bhabi-fucking-with-ld-dad-in-lw.html
+
+            	https://www.xnxx115.com/video-11b2bf00/stepmother_used_by_stepson_-_shiny_cock_films
+            	http://search75h6wzf2rhjeftamnnrfnskrd2wnr3jyuqvcl2otrm6azmfxyd.onion/
+            	http://lolipornngyulcxe3goplk3cjao65lpxfhgkph6fdompotzjxlkplmid.onion/angelica-first-anal-penetration/
+				http://myplace5gvbhofhycsw4ns3so4cgj4w6fhc6gm6kgjg4zk3vjgrctwid.onion/videos/HLAK8GAbyWE8rbWLOqQ1
+            	https://indian-porn.pro/vids/horny-son-fuck-with-step-jocular-mater-savita-bhabhi/
+            	https://crazyporn.xxx/videos/357425/smoking-punjab-mom-gets-banged-by-punjab-boy-desi-sex-scene/?utm_source=pbw&utm_campaign=plugs#player
+            	https://pornovidex.com/category/mom/
+            	https://porngameshub.com/reunion	usr-exapu@cashflow35.com   pass->0q3O\0cM64
+            	http://4cfn3iip2w7yd43vxm6nbeeqfhnhkyferjz2bvneueche4zpuitiapid.onion/
+            	http://iporntv.net/download/48078121/indian-guys-in-canada-enjoying-with-a-white-girl
+            	http://iporntv.net/download/video/ph5fb85bf4406cf/indian-techsupport-came-by-for-my-computer-and-then-fucked-me-hard-and-fast
+            	http://iporntv.net/download/27119777/white-girl-with-pretty-eyes-sucking-indian-cock
+
+            	https://pornkai.com/view?key=D1TU
+            	https://www.pussyspace.com/vid-3454162-panjabi-bhabhi-hot-webcam-collection/https://www.pussyspace.com/vid-4587013-hot-brunette-gives-pov-eyecontact-blowjob-with-long-black-nails/
+            	https://schuelerstiftung-saarburg.de/video-17crsr92/sexy_auny_romance_with_father-in-law_and_broher-in-law_indian_webserise_sex
+            	https://xhamster20.desi/videos/milking-my-sissy-friend-14015715?utm_campaign=embed&utm_content=5324099&utm_medium=referral&utm_source=pornkai.com&from=player_related
+            	https://xhamster20.desi/videos/real-mother-handjob-xhyu5NX
+            	https://xhamster20.desi/videos/soft-touch-cumming-xhTlwbW
+            	https://xhamster20.desi/videos/repeatedly-ruined-orgasm-multiple-times-xhebOt8
+            	https://xhamster20.desi/videos/how-to-make-male-squirt-she-strokes-out-a-huge-load-and-keeps-going-xhIRQD9
+https://leakvids.com/video/173/indian-girl-forced-to-undress-leaked-full-blackmail-video-crying/
+https://leakvids.com/video/1047/crying-college-slut-blackmailed-and-forced-to-blowjob/
+https://share.google/E9R0Xn3wojxhve9q5
+
+https://vid7.online/e/p8mxkvsfz8b2?path=e&id=p8mxkvsfz8b2
+https://www.fsiblog.in.net/rmdi-banake-chodunga-tughe-bhnkilodi-chashmish-desi-gf-boyfriend-blowjob/
+
+https://xxxvideo.link/en/vu/desi-bhabi-fucking-her-ass-with-her-husband-friend.html   usr-Hole475268
+
+https://www.reddit.com/r/MommyCock/s/RuKEu8TOBo  usr-dimas99995@poisonword.com
+
+https://www.reddit.com/r/desimomgonewild/s/pL7dyg6iwJ
+
+https://desihub.tv/post/chhavi-khurana-saree-striptease-big-boobs-out-and-full-nude-dance-5eprb
+
+
+https://filecoster.com/e/0pzjdg0pdi4y
+
+https://vidlx.cc/d/u65gzxbgnas?_src=twitter%2Fx~social&_tw=1
+
+https://x.com/Ilakkiyakumari/status/2125277286148800607/photo/1
+
+https://x.com/lionking14164
+
+https://x.com/lionking14164/status/2108912049783030161
+
+https://slicedrive.com/upload/?v=9aqsDXHh1
+
+https://filecoster.com/f/nenvp65c2ze
+
+https://x.com/Yuujaehong
+
+https://filecoaster.com/p/gzn5a62qccbx.mp4
+
+https://viduy.pics/convert?_tw=1
+
+https://x.com/pyroamid/status/2126474591170396574
+
+https://filecoaster.com/e/dzdcdfr0g065
+
+https://filecoaster.com/e/lpn3qq569mdm
+
+https://filecoaster.com/e/y4fnbczayxzv
+
+https://icaimg.com/v/?id=1zdHi1l
+
+https://filecoaster.com/e/3tfmftitw7ah
+
+https://x.com/tumbahng/status/2126902784624861685
+
+https://filecoaster.com/f/5yrdkvx7g5j
+
+https://filecoaster.com/e/dmojs62o6u2b
+
+
+
+https://jvplayer.org/d/l6t7vlibnvw2
+
+
+https://t.me/s/viralvideovidey2025/300
+
+https://detik.watch/d/v9az0t7gr1g5
+https://detik.watch/d/q6vtbuwxe1sq
+
+https://vldey.mom/convert?_tw=1
+
+
+https://cdn2.aceimgq.com/f/K6UU8476L
+
+https://cdn.acezimg.com/p5ldjzvykelb.mp4
+
+https://x.com/Neamyuju
+
+https://slicedrive.com/upload/?v=ywbV9O1q1
+https://x.com/moccavt
+
+https://aceimf.com/IraoMuhEO1.mp4
+
+https://slicedrive.com/upload/?v=wczVNkkg1
+https://x.com/sharnfordxnj
+
+
+https://media.twimg.net.co/67787de4.mp4
+
+https://serverhoss.com/d/k2txn49kpedi
+https://x.com/destiaxyz
+
+https://media.twcimg.cc/x72wEu7c8.mp4
+
+https://media.twcimg.cc/VtQrkh3WK.mp4
+
+
+https://media.twcimg.cc/0RYlmK4BO.mp4
+
+https://viduy.pics/d/bg0z8c67vzr
+
+https://viduy.pics/d/40rx099w7pb
+
+https://viduy.pics/d/bvvdgj7wehh
+
+https://tribunvideq.com/5959.mp4
+
+https://cdn2.achiyem.ink/UtBxrT18q.mp4
+
+
+https://serverhoss.com/e/q71ef004ftb2
+
+https://cdn2.achiyem.ink/JZHimj7Jf.mp4
+
+https://serverhoss.com/e/kkjhajnpcxq0
+
+https://serverhoss.com/e/uqcol03nzofo
+
+https://serverhoss.com/d/o24s0lzya30g
+
+https://serverhoss.com/e/p7hoi03n7vgw
+
+https://slicedrive.com/upload/?v=uCknZoOH1
+
+https://slicedrive.com/upload/?v=pxtbRGdd1
+
+https://slicedrive.com/upload/?v=WKldIKrj1
+
+https://serverhoss.com/s/kg545kyze2xk
+
+https://x.com/QueeNLailya/status/2135474494701719621/video/1
+
+https://x.com/hubbinglock/status/2135294808814174575/video/1
+
+https://supmedia.asia/ClYAF4D4e.mp4
+
+https://serverhoss.com/e/ihg75tyblr8r
+
+https://serverhoss.com/d/7gemfoyzuhcv
+
+https://serverhoss.com/f/1zh6wqyb0dj
+
+https://x.com/HunhMinhkxty/status/2135707174865387963/video/1
+
+https://serverhoss.com/d/l1im13pid4qb
+
+https://supmedia.asia/YACCEhAKW.mp4
+
+https://x.com/CalebGrantsism/status/2135723320540905839/video/1
+
+
+https://x.com/vyafae
+
+https://serverhoss.com/f/u5kq45sntn8
+
+https://twgd.online/s/6ioyra8p4t0v
+
+https://twgd.online/s/tblirsshm99v
+
+https://twgd.online/d/g599i6cf9g01
+
+https://x.com/JasmanianTV/status/2137060154839650336/video/1
+
+https://bluezstreams.com/nwx93ta96
+
+https://bluezstreams.com/ovg9qky82
+
+https://twgz.online/d/snxipuyyolta
+
+https://chineseincest.pro/
+https://av.shirouto4.top/
+https://av.4free.asia/v/s://pornandxxx.com/video/Teen-Illusion-Augmented-Reality-See-what-actress-looked-find-all-right-//title/Teen%20Illusion.%20%20%20Augmented%20Reality.%20%20%20See%20what%20the%20actress%20looked%20find%20all%20%20[9:18x360p]
+https://iratetawdry.top/
+https://av.4free.asia/v/s://cos.tv/videos/play/56513435310527488/title/Lilu%20Pink%20Top%20-star%20sessions%20cute%20model%20LiluSS.mp4%20%E2%96%B61:08:24%20%E2%96%B67:15%20%E2%96%B67:15%20%E2%96%B67:15%20%E2%96%B67:15%20%E2%96%B67:15%20[1:14x720p]
+https://av.4free.asia/v/s://4kincestporn.com/en/video/3824942640353466449//title/4k%20Incest%20Porn%20-%20crepy%20russian%20old%20and%20young%20-%20Mature%20Mom%20Having%20Sex%20With%20Son%20-%20Indian%20Incest%20Video%20%20%20%20%20%20%20%20[19:44x360p]
+https://av.4free.asia/v/s://pornohub24.ru/jeroticheskie-sceny-iz-filmov/3341-golaya-zhenshchina-igraet-s-sosedskimi-malchishkami-0.html/title/%C3%87%C4%B1plak%20Kad%C4%B1n%20Kom%C5%9Fu%20%C3%87ocuklarla%20Oynuyor%20Film%20Sahnesi%20Tam%20Versiyon%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20[0:21x552p]
+https://av.4free.asia/v/s://xhamster.com/videos/the-way-in-13996408/title/Secret%20Stars%20SSV%20Lilu%20Julia%20video%20-%20FreeFuckPorno.com%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20[8:25x720p]
+https://av.4free.asia/v/s://cos.tv/videos/play/61196215917774848/title/secret%20stars%20star%20sessions%20Aleksandra-006%204K%20.mp4%20%E2%96%B638:13%20%E2%96%B638:13%20%E2%96%B638:13%20%E2%96%B638:13%20%E2%96%B638:13%20%E2%96%B638:13%20%20%20%20[0:57x720p]
+https://av.4free.asia/v/s://www.hubetubex.com/-julia-maisie-secret-star-sessions.htm/title/http://av.ijime.top/julia%20maisie%20secret%20star%20sessions%20-%20Free%20Porn%20Videos%20HubeTubeX.Com%20%20%20%20%20[1:17:37x250p]
+https://av.fun4.men/v/s://www.javwind.com/videos/18207/banq-003//title/BANQ-003%20Southeast%20Asia%20Ridge%20Road%20Tsuaketa%20Hara%203%20people%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20[47:21x720p]
+https://av.4free.asia/v/s://filtradas.com/t/incesto-jovencita-y-su-madre-se-desnudan-para-onlyfans/5235/title/INCEST%20Jauna%20mergina%20ir%20jos%20mama%20nusirengia%20%E2%80%9EOnlyFans%E2%80%9C%20-%20Nutek%C4%97jo%20pornografija%20-%20Nutek%C4%97jo%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20[6:23x481p]
+https://av.4free.asia/v/s://www.ptt.sex/zh-hans/90qVz.video
+https://av.4free.asia/v/s://www.pornbest.org/47613066/title/%20[IMBD-292]%20Momoka%20Sasaki%20Sasaki%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20[1:00:00x360p]
+https://av.4free.asia/v/s://www.pornlulu.com/v/0kkaY/title/3D%20uncensored%20Last%20of%20Us%20series%20-%20adult%20anime%20-%20free%20erotic%20adult%20video%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20[9:58x720p]
+https://av.4free.asia/v/s://www.pornlulu.com/v/Baw1G2/title/Slutty%20Mother%20Naked%20Riding%20Young%20Son,%20Tender%20Hole%20Tightens%20Cock%20and%20Crushes%20Crazy,%20Orgasm%20Spurts%20Juice%20and%20Flesh%20Waves%20Roll-%20Incest%20Cumshot-%20Free%20Erotic%20Adult%20Videos%20%20%20%20%20%20%20%20[11:43x1080p]
+https://av.4free.asia/v/s://www.xvideos.com/video.haoiiua2b6/_/title/Belinda%20Aka%20Bely%20-%20First%20Time%20As%20A%20Prostitute%20-%20TubeGalore.Tv%20%E2%96%B611:44%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20[17:54x416p]
+https://av.4free.asia/v/s://sattking.com/v/1729330/title/Big%20Waves%20%20%20%20%20%20%20%20[1:14:05x1280p]
+https://av.4free.asia/v/s://sattking.com/v/1729330/title/Big%20Waves%20%20%20%20%20%20%20%20[1:14:05x1280p]
+https://av.4free.asia/v/s://pornzog.com/video/12402713/jav-teen-debut-yua-aomi-teases-in-the-shower-gets-massage/title/TheJav%20Aomier%20Teensshow%20Yuussage%20Ingyenes,%20Pornoclips
+https://av.4free.asia/v/s://motherless.com/484AE0F/title/daddy%20fucking%20daughter%20-%20Katitube%20Kinky%20SexREAL%20FAMILY-%20Mom%20and%20Son%20on%20Webcam.mp4%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20[4:34x432p]
+https://av.4free.asia/v/s://filtradas.com/t/jovencita-hace-video-desnuda-en-el-bano/5459
+https://av.4free.asia/v/s://filtradas.com/t/jovencita-se-quita-la-ropa-en-el-bano/5671/title/Young%20girl%20takes%20off%20her%20clothes%20in%20the%20bathroom%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20[3:19x464p]
+https://av.4free.asia/v/s:://xiaonvhai1.top/index.php/vod/play/id/34890/sid/1/nid/1.html/title/Father-daughter%20incest%20leaked,%20little%20girl%20watches%20drama%20in%20bed%20and%20ejaculates%20inside%20her%20daughter-dark%20web%20little%20girl%20video-dark%20web%20restricted%20area%20%20%20%20[24:26x854p]
+https://av.4free.asia/v/s://haoxuesheng4.top/index.php/vod/play/id/34762/1/nid/1.html//title/M%C3%A4dchen-Creampie,%206.%20Klasse,%20kleine%20Schwester%20-%20Dark%20Web,%20kleines%20M%C3%A4dchen-Video%20-%20Dark%20Web%20Verbotene%20Zone%20%20%20%20%20[9:09x1280p]
+https://av.4free.asia/v/s://www.porn100.tv/sex/100-real-incest-mom-and-her-son-handjob-compilation//title/100%20echte%20Inzest-Mutter%20und%20ihr%20Sohn%20Handjob-Zusammenstellungs-Pornovideos%20-%20porn100.tv%20%20[4:02x480p]
+https://av.4free.asia/v/s://filtradas.com/t/jovencita-de-hermoso-cuerpo-se-pone-lenceria/6253/title/Adolescente%20puta%20de%2018%20a%C3%B1os%20se%20masturba%20delicioso%20-%20Jovencitas%20-%20Filtradas%20%20%20[1:02x360p]
+https://av.4free.asia/v/s://filtradas.com/t/novinha-sola/6592/title/Adolescente%20caliente%20puta%20desnuda%20y%20masturbandose%20-%20Jovencitas%20-%20Filtradas%20%20[0:07x576p]
+https://av.4free.asia/v/s://www.yasetube.com/video/fc2ppv3071897-lian-yu-wei-xie-yin-xing-2-hui-zhong-chu-ai-yan-kuai-le-ku-men-man-biao-qing-bian-mao-zui-gao/title/FC2-PPV-3071897%20Onu%20hastaneye%20g%C3%B6t%C3%BCrd%C3%BCm%20ve%20onunla%20m%C3%BCstehcen%20eylemlerde%20bulundum%20ve%20iki%20kez%20i%C3%A7ine%20bo%C5%9Fald%C4%B1m!%20O%20sevimli%20y%C3%BCz%C3%BCn%C3%BCn%20zevk%20ve%20ac%C4%B1yla%20dolu%20bir%20ifadeye%20d%C3%B6n%C3%BC%C5%9Fmesini%20g%C3%B6rmek%20inan%C4%B1lmazd%C4%B1...%20%20%20%20[53:32x1080p]
+https://av.4free.asia/v/s://xiaonvhai4.top/index.php/vod/play/id/34766/sid/1/nid/1.html/title/Yi%20ethnic%20group%20young%20man%20pulls%20down%20pants%20and%20plays%20with%20little%20girl's%20tender%20body%20-%20Dark%20web%20little%20girl%20video%20-%20Dark%20web%20forbidden%20zone%20%20%20%20%20%20%20%20%20%20%20%20[11:52x718p]
+https://av.4free.asia/v/s://filtradas.com/t/incesto-jovencita-y-su-madre-se-desnudan-para-onlyfans/5252/title/INCEST%20Jauna%20mergina%20ir%20jos%20mama%20nusirengia%20%E2%80%9EOnlyFans%E2%80%9C%20-%20Nutek%C4%97jo%20pornografija%20-%20Nutek%C4%97jo%20%20%20%20%20%20%20[8:30x408p]
+https://av.4free.asia/v/s://www.xvideos.com/video.udmoovba275/_/title/Oh%20fuck,%20give%20it%20to%20me%20stepbro!%20%20%20%20%20%20%20%20%20%20%20%20[6:11x360p]
+https://av.4free.asia/v/s://mydesi.sbs/young-indian-teen-girlfriend-sex-scandal-leaked//title/Young%20Indian%20Teen%20Girlfriend%20Sex%20Scandal%20Leaked%20-%20Mydesi.net%20%20%20[0:51x478p]
+https://av.4free.asia/v/s://desiporn.me/en/video/13325314881466413974//title/dranked%20indian%20girl%20nude%20-%20Xxx%20Hindi%20Moves%20-%20Free%20Desi%20Porn%20...%20%20%20%20%20%20%20[0:30x360p]
+https://av.4free.asia/v/s://www.mydesii.com/sexy-indian-girl-nude//title/Sexy%20indian%20girl%20nude%20%20[2:55x364p]
+https://av.4free.asia/v/s://www.mydesii.com/school-girl-and-boys-viral-mms//title/Collage%20Desi%20Girl%20and%20Boys%20Viral%20MMS%20XXX%20Sex%20Video%20-%20mydesii.com%20%20%20%20[0:27x352p]
+https://av.4free.asia/v/s://xmaza.co/shy-school-girl-desi-sex-mms//title/Shy%20Innocent%20Girl%20Desi%20Sex%20MMS%20%20XXX%20Video%20%20%20%20%20[0:52x480p]
+https://av.4free.asia/v/s://pornyc.com/video/64042/18-year-old-indian-teen-show-her-naked-body//title/18%20year%20old%20indian%20teen%20show%20her%20naked%20body%20-%20PornYC.com%20%20%20%20[1:43x360p]
+https://av.4free.asia/v/s://www.mydesii.com/hot-indian-lover-sex-in-car//title/Hot%20Indian%20Lover%20Sex%20In%20Car%20-%20Mydesi%20%20%20[2:32x352p]
+https://av.4free.asia/v/s://www.artnudemodels.com/kay-j/title/Kay%20K%20Nude%20Model%20Profile%20%7C%20Art%20Nude%20Models%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20[2:10x1080p]
+https://av.4free.asia/v/s://minaeast.net/v/6598626/title/[Anne-O%C4%9Ful%20Ensest]%20Gen%C3%A7%20Kad%C4%B1n%20Para%20%C4%B0%C3%A7in%20O%C4%9Fluna%20Cinsel%20Sald%C4%B1r%C4%B1da%20Bulundu!%20Oral%20Seks%20ve%20Penis%20Seks%20%C3%87ok%20Sertti!%20%7C%20Northern%20Myanmar%20Four-Wheel%20Alignment%20%20%20%20%20%20%20%20%20[5:03x406p]
+https://av.4free.asia/v/s://karsing.com/voddetail/138588.shtml/title/Incestuous%20relationship%20between%20siblings:%20slut%20licks%20her%20brother's%20penis%20while%20he%20sleeps%20and%20masturbates%20-%20details%20%20%20%20%20%20%20%20%20%20%20%20%20%20[17:04x406p]
+https://av.4free.asia/v/s://filtradas.com/t/putipobre-jovencita-se-masturba-rico/6053/title/A%20teenager%20with%20a%20saintly%20face%20loves%20to%20suck%20cock%20-%20Young%20Girls%20-%20Leaked%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20[10:16x480p]
+https://av.4free.asia/v/s://filtradas.com/t/flaquita-jovencita-y-puta-se-abre-la-vagina/6025/title/Skinny%20Teen%20Slut%20Opens%20Vagina%20-%20Teen%20Leaked%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20[0:53x720p]
+https://av.4free.asia/v/s://filtradas.com/t/hermano-mayor-se-coje-a-su-hermanita/5357/title/Big%20Brother%20Fucks%20His%20Little%20Sister%20-%20Teen%20Girls%20-%20Leaked%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20[1:02x576p]
+https://av.4free.asia/v/s://filtradas.com/t/jovencita/6829/title/Brubian%20schoolgirl%20gets%20naked%20-%20Young%20girls%20-%20Filtered%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20[1:16x464p]
+https://av.4free.asia/v/s://filtradas.com/t/flaquita-jovencita-y-puta-se-abre-la-vagina/6027/title/%E8%8B%A5%E3%81%8F%E3%81%A6%E7%97%A9%E3%81%9B%E3%81%9F%E5%B0%BB%E8%BB%BD%E5%A5%B3%E3%81%8C%E8%86%A3%E3%82%92%E9%96%8B%E3%81%8F%20-%20%E8%8B%A5%E3%81%84%E5%A5%B3%E3%81%AE%E5%AD%90%20-%20%E6%B5%81%E5%87%BA%20%20[0:42x720p]
+https://av.4free.asia/v/s://www.kwai.com/discover/secret-stars-sessions-julia/title/secret%20stars%20sessions%20julia%20%7C%20Discover%20-%20Kwai%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20[0:26x720p]
+https://vostrely.com/20230414/TF4JiiEg/index.m3u8
+https://jpxm3u8.com/20250731/KHDxNaPA/index.m3u8
+https://fqm3u8.cc/20260104/nU8z5pA8/index.m3u8
+https://fqm3u8.cc/20251209/jjVxTjLl/index.m3u8
+https://kjbwhcnao.com/20221002/bDWwl8ro/index.m3u8
+https://thm3u8.co/20261017/8a791a2eb425cb60/index.m3u8
+https://m3u8.cdn202608.com/videos/202411/18/673ac19394b74ce10336d65a/ag29c1/index.m3u8
+https://lsbbf9.com/20260127/T8ET1TJV/index.m3u8
+https://fqm3u8.cc/20251226/H0Vq7cmw/index.m3u8
+
+https://mp4-cdn77.xvideos-cdn.com/d8d03417-b932-4758-bb84-65cd367e13b3/0/video_360p.mp4?secure=Kqj7jkWyd-0Im8-EXLk0Ng==,1793275501#https://images.fuckmovs.pro/videos/2645/939_tit.jpg
+
+https://serverhoss.com/d/1ey7jeh1vofj
+https://serverhoss.com/d/5a2nqbthe9jq
+https://cdn2.acemgi.com/v/356e8f25
+https://cdn2.aceimgo.com/f?page=1
+https://serverhoss.com/e/l9tbtq2ezau1
+https://cdn2.videy.co/qXhhjgBf1.mp4
+http://viddrive.site/j6zpI8R.mp4
+https://aceimgdrive.com/wsNu8JzXI.mp4
+https://serverhoss.com/d/i0erflkn29nr
+
+https://serverhoss.com/e/j5t2wwqyg6gp
+https://serverhoss.com/e/c9uatxdjh676
+https://serverhoss.com/e/31u5kddkcxx3
+https://serverhoss.com/e/fgvwzkfwk30a
+https://serverhoss.com/e/0gmyo0t1vqzx
+
+https://cdn2.videy.co/5YeFYj2B1.mp4
+https://cdn.aceimg.com/nFL2JkBim.mp4
+https://aceimf.com/ydsyxLnbLtn8.mp4#aphk48st
+https://media.twimg.net.co/_raw/64e4833d.mp4
+
+cp
+https://slicedrive.com/upload/?v=w8XltQlm1
+https://serverhoss.com/d/hgkckxvkkuit
+https://slicedrive.com/upload/?v=LyOj0VCy1
+https://serverhoss.com/e/agl176vg37th
+https://vidlyx.pro/d/kcis2gbkzg9
+https://vidlyx.pro/d/d7vfajb47vm
+https://vidlyx.pro/d/h7g2uerkvik
+https://vidlyx.pro/d/bhcejg9kpcy
+https://vidlyx.pro/d/qo6dma43ds0
+https://vidlyx.pro/d/oabui511tcn
+https://vidlyx.pro/d/04xzsbx2tml
+https://vidlyx.pro/d/n59rb9vl779
+https://vidlyx.pro/d/qo6dma43ds0
+https://cdn.aceimg.com/PMi1mQ6rj.mp4
+https://serverhoss.com/d/dbibnpzq02ex
+https://serverhoss.com/e/qav4nvxw8pwb
+https://media.acilmg.com/QRUTB0Yhe.mp4
+https://vidlx.cc/d/3rmnj8bn8r6
+https://cdn.acezimg.com/videos/321p0kt7p0ac.mp4
+https://cdn2.slicedrivi.com/videos/lpn3qq569mdm.mp4
+https://media.acilmg.com/fz3rhSsmU.mp4
+https://jvplayer.org/e/6z5f63xvlof2
+https://icaimg.com/v/?id=fVMkAkf
+https://media.twimg.date/K9JUK8AM1.mp4
+https://media.acilmg.com/n9ABiYYJ1.mp4
+https://media.acilmg.com/VVrwlDVwS.mp4
+https://serverhoss.com/f/0e830ttt8vc
+https://serverhoss.com/d/dy5ef8msh9lk
+https://serverhoss.com/f/003eedg2h3w
+https://serverhoss.com/e/dmojs62o6u2b
+https://serverhoss.com/d/dbibnpzq02ex
+https://cdn3.aciyem.com/m9uGgi8fW.mp4#t=0.1
+https://serverhoss.com/d/g599i6cf9g01
+https://vidlyx.pro/f/e3tun9rvr2?_src=twitter%2Fx~social&_tw=1
+https://serverhoss.com/f/8nwmp0kmxm1
+https://slicedrive.com/upload/?v=q01xMoPQ1
+https://serverhoss.com/e/u87otdl76wb7
+https://icaimg.com/v/?id=Gez3YRS
+https://icaimg.com/v/?id=o3bauOF
+https://serverhoss.com/d/qs2v2zu4pxa7
+https://serverhoss.com/d/st17kk458fao
+https://serverhoss.com/e/wfau34816fc1
+https://play.sillicvideo.blog/M5vKEtRZ1.mp4?k=MTkwMTMwNTgyMnwwY1lLbWk%3D
+https://serverhoss.com/f/7dwi8sc6gaw
+https://media.twimg.net.co/43709df8.mp4
+https://cdn2.videy.co/lGyYIQ9f1.mp4
+https://serverhoss.com/f/7i5211wwkof
+https://dodfav.fun/videos/EwPNA7vX.mp4
+https://serverhoss.com/d/itme4ine9600
+https://cdn2.slicadrrive.com/T6ssBh4q92.mp4
+https://cdn.aceimg.com/PI6xRdmub.mp4
+https://serverhoss.com/d/hhkryskrbbp8
+https://trbnvd.de/d/k5xrvl9yq6c
+http://cdn.aaceimg.com/videos/1653.mp4
+https://serverhoss.com/e/ehl73b2oxi8j
+https://serverhoss.com/d/kvyfb2kmklk3
+https://vidlyx.pro/d/sxxa16sfgrk
+https://serverhoss.com/e/77zfyl9fsglb
+https://dodfav.fun/videos/kDbcAauY.mp4
+https://dodfav.fun/videos/RKm443tg.mp4
+https://serverhoss.com/d/munzdvbwwvc1
+https://cdn2.acemgi.com/v/6c5c9c06
+https://serverhoss.com/d/wrdnz2umpsxp
+https://serverhoss.com/d/ov0n4ava9ukk
+https://media.twimg.date/K9JUK8AM1.mp4
+https://slicedrive.com/upload/?v=ADTXMXdd1
+https://serverhoss.com/d/ccz8bfpjbeng
+https://media.twimg.date/zjmqr7OA1.mp4
+https://serverhoss.com/e/uwijr1ljf6kb
+https://media.twimg.net.co/5519efe8.mp4
+https://media.twimg.net.co/9a60d283.mp4
+https://serverhoss.com/d/i79ldapg0jhc
+https://aceimgdrive.com/2cFz4tQYh.mp4
+https://aceimgdrive.com/8CurmKVCW.mp4
+https://cdn.aceimg.com/ZQCex6Lup.mp4
+https://cdn.aceimg.com/wsNu8JzXI.mp4#t=0.1
+https://serverhoss.com/e/6k5l0g6wzjbl
+https://serverhoss.com/d/pbmtdten8519
+https://serverhoss.com/video/cgke2657toba
+https://serverhoss.com/d/t4qgs5zwpdb8
+https://vidlx.cc/d/c2ta1du5ut8
+https://vidlx.cc/d/vwyvvputxmv
+https://serverhoss.com/d/feck79oxl53p
+https://vidlx.cc/d/hw394jk239q
+https://serverhoss.com/d/07kkn4530inf
+https://serverhoss.com/d/l8qhfnilxfyl
+https://serverhoss.com/d/t9j9iqntz68q
+https://cdn2.slicedrivp.com/videos/jfmwlk8se3xf.mp4
+https://serverhoss.com/f/ely9sdxh2kg
+https://slicedrive.com/upload/?v=85sVUj7C1
+
+https://x.com/noonbyeam
+https://x.com/moccavt
+https://serverhoss.com/f/wkoa5oxas9d
+
+prg 
+https://serverhoss.com/f/5yrdkvx7g5j
+
+dvs
+https://x.com/v4mpvenom/status/2134825183550558496
+https://serverhoss.com/d/bb2za0qpe5cl
+https://x.com/Tahsinejmu/status/2127067319914606716
+https://serverhoss.com/d/bbskch2dbke2
+https://aceimg.com/upload/?f=noLdkRQbQ.mp4
+https://x.com/larissavcsl/status/2129512193133547546
+https://x.com/falon19925/status/2128849240235622726
+https://vidlyx.pro/d/qvuugtz86ld
+https://vidlyx.pro/d/qotpwhopu31
+https://tribunvideq.com/videos/5846.mp4
+https://sexvideos.host/en/x-videos/pk-cute-collage-girl-make-video-for-bf.html
+https://x.com/FitSidney/status/2134822702049329252
+
+grp
+https://serverhoss.com/d/hz76xla5epdm
+https://serverhoss.com/f/0p8u5mhiv12
+
+tr  
+https://serverhoss.com/f/0sg3hzuku7p
+
+rb
+https://supmedia.asia/iFFxxz6TV.mp4
+https://x.com/bexmonroee/status/2135039134112829819/video/1
+https://x.com/UrkaAngell/status/2135243355303068039/video/1
+https://x.com/laura_gotcurves/status/2135459012821110991/video/1
+
+https://vidlyx.pro/d/iqj86dblr1w
+
+
+https://x.com/jennifer45ub41/status/2127446717901709529
+https://x.com/Rickydwiagustia/status/2124215815256039827
+https://jvplayer.org/f/5gv8kko688k
+
+https://x.com/rawal_sa_7773/status/2124160649848893753
+https://acving.com/d/3d4730a18
+https://serverhoss.com/e/aoouv7doe9t9
+https://slicedrive.com/upload/?v=vYg3wfKk1
+https://play.sillicvideo.blog/aFCwD6IH1.mp4?k=NjY5NjQ4ODA4MnxBcGF5M0E%3D
+
+
+https://serverhoss.com/f/t4hdcn05mht
+https://serverhoss.com/f/tzz3fpmcaea
+https://serverhoss.com/f/115qkrqo5xf
+https://cdn2.aceimgq.com/f/RrBeBKT3
+https://x.com/desib4ddies/status/2137610601623126391/video/1
+https://cdn2.eseimg.com/upload/?f=2e58c2d0.mp4
+https://slicedrive.com/upload/?v=kI14fJNy1
+https://slicedrive.com/upload/?v=w8XltQlm1
+https://xapd.online/f/vvk5m2rm8n5
+https://slicedrive.com/upload/?v=l0YfOiaB1
+https://slicedrive.com/upload/?v=7ukVMguU1
+https://x.com/LionHeartwk/status/2137802566230560916/video/1
+https://xhamster.desi/videos/meri-randi-biwi-ko-4-lund-chiye-chudai-ke-liye-xhjJV13
+`;
+        // ─────────────────────────────────────────────────────────────
+
+        // Also hardcoded example with credentials
+        const hardcodedCredText = `
+            	http://nsnt2rx7o3cxip24i4rbcxcnv6i5x7olkoa72c5q57i6u3m4d6kd.onion/
+            	http://gnito2sjotqmbkys7wivkpq7d4a4tkpweoiqefk7mpf7uvyfalad.onion/   usr-lolitai  pass-lolitai123   pass-chairman
+            	http://xmh57jrknzkhv6y3ls3ubitzfqnkrwxhopf5aygthi7d6rplyvk3noyd.onion/cgi-bin/omega/omega
+`;
+
+        function extractLinks(text) {
+            const regex = /(?:https?:\/\/|ftp:\/\/|www\.)[^\s<>"']+|(?:[a-zA-Z0-9](?:[a-zA-Z0-9\-]*[a-zA-Z0-9])?\.)+[a-zA-Z]{2,63}(?:\/[^\s<>"']*)?/gi;
             const links = [];
             const seen = new Set();
             let match;
 
             while ((match = regex.exec(text)) !== null) {
-                let url = match[0];
-                // Trim trailing sentence punctuation (but NOT brackets)
-                url = url.replace(/[.,;!?]+$/, '');
+                let url = match[0].replace(/[.,;!?]+$/, '');
                 if (url && !seen.has(url.toLowerCase())) {
                     seen.add(url.toLowerCase());
                     links.push(url);
@@ -92,10 +652,50 @@
             return links;
         }
 
-        function detectLinks() {
-            const text = document.getElementById('inputText').value;
-            const links = extractLinks(text);
+        // Parse credentials (usr-/pass- tokens) that appear on the same line BEFORE a link
+        function parseCredLines(text) {
+            const lines = text.split('\n');
+            const credMap = new Map(); // url -> { users: [], passes: [] }
 
+            for (const line of lines) {
+                // Find the link in this line
+                const linkRegex = /(?:https?:\/\/|ftp:\/\/|www\.)[^\s<>"']+|(?:[a-zA-Z0-9](?:[a-zA-Z0-9\-]*[a-zA-Z0-9])?\.)+[a-zA-Z]{2,63}(?:\/[^\s<>"']*)?/gi;
+                const linkMatch = linkRegex.exec(line);
+                if (!linkMatch) continue;
+
+                const url = linkMatch[0].replace(/[.,;!?]+$/, '');
+                // Get the portion BEFORE the link
+                const beforeLink = line.slice(0, linkMatch.index);
+
+                // Extract all usr- and pass- tokens from before-link portion
+                const users = [];
+                const passes = [];
+                const tokenRegex = /\b(usr|pass)-(\S+)/gi;
+                let tok;
+                while ((tok = tokenRegex.exec(beforeLink)) !== null) {
+                    if (tok[1].toLowerCase() === 'usr') users.push(tok[2]);
+                    else passes.push(tok[2]);
+                }
+
+                if (users.length > 0 || passes.length > 0) {
+                    credMap.set(url, { users, passes });
+                }
+            }
+            return credMap;
+        }
+
+        function copyToClipboard(text, btn) {
+            navigator.clipboard.writeText(text).then(() => {
+                btn.textContent = 'Copied!';
+                btn.classList.add('copied');
+                setTimeout(() => {
+                    btn.textContent = 'Copy';
+                    btn.classList.remove('copied');
+                }, 1500);
+            });
+        }
+
+        function renderLinks(links, text) {
             const resultsDiv = document.getElementById('results');
             const linkList = document.getElementById('linkList');
             const count = document.getElementById('count');
@@ -108,27 +708,74 @@
                 return;
             }
 
-            count.textContent = `${links.length} link(s) found.`;
+            count.textContent = links.length + ' link(s) found.';
+
+            const credMap = parseCredLines(text);
 
             links.forEach(link => {
-                const li = document.createElement('li');
-                const a = document.createElement('a');
+                const card = document.createElement('div');
+                card.className = 'link-card';
 
-                // Prepend https:// for bare domains and www. links
-                if (!link.includes('://') && !link.startsWith('www.')) {
-                    a.href = 'https://' + link;
-                } else if (link.startsWith('www.')) {
+                // The link itself
+                const a = document.createElement('a');
+                if (!link.includes('://')) {
                     a.href = 'https://' + link;
                 } else {
                     a.href = link;
                 }
-
                 a.target = '_blank';
                 a.rel = 'noopener noreferrer';
                 a.textContent = link;
-                li.appendChild(a);
-                linkList.appendChild(li);
+                card.appendChild(a);
+
+                // Check for credentials
+                const creds = credMap.get(link) || credMap.get(link.replace(/^https?:\/\//, '').replace(/^www\./, ''));
+
+                if (creds) {
+                    // Pair users and passes row-wise
+                    const maxRows = Math.max(creds.users.length, creds.passes.length);
+                    const table = document.createElement('table');
+                    table.className = 'creds-table';
+
+                    let thead = '<thead><tr><th>#</th><th>Username</th><th>Password</th><th></th><th></th></tr></thead>';
+                    let tbody = '';
+
+                    for (let i = 0; i < maxRows; i++) {
+                        const usr = creds.users[i] || '';
+                        const pass = creds.passes[i] || '';
+                        tbody += `<tr>
+                            <td>${i + 1}</td>
+                            <td>${usr || '<span style="color:#555">—</span>'}</td>
+                            <td>${pass || '<span style="color:#555">—</span>'}</td>
+                            <td>${usr ? `<button class="copy-btn" onclick="copyToClipboard('${usr}', this)">Copy</button>` : ''}</td>
+                            <td>${pass ? `<button class="copy-btn" onclick="copyToClipboard('${pass}', this)">Copy</button>` : ''}</td>
+                        </tr>`;
+                    }
+
+                    table.innerHTML = thead + '<tbody>' + tbody + '</tbody>';
+                    card.appendChild(table);
+                } else {
+                    const noCreds = document.createElement('div');
+                    noCreds.className = 'no-creds';
+                    noCreds.textContent = 'No credentials found';
+                    card.appendChild(noCreds);
+                }
+
+                linkList.appendChild(card);
             });
+        }
+
+        function detectLinks() {
+            const text = document.getElementById('inputText').value;
+            renderLinks(extractLinks(text), text);
+        }
+
+        function detectFromHardcoded() {
+            renderLinks(extractLinks(hardcodedCppCode), hardcodedCppCode);
+        }
+
+        function detectFromCredExample() {
+            renderLinks(extractLinks(hardcodedCredText), hardcodedCredText);
         }
     </script>
 </body>
