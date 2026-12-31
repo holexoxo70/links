@@ -81,17 +81,18 @@
         }
         .creds-table tr:last-child td { border-bottom: none; }
         .copy-btn {
-            background: #0f3460;
-            color: #e0e0e0;
-            border: 1px solid #00d4ff;
-            border-radius: 4px;
-            padding: 3px 10px;
-            font-size: 11px;
-            cursor: pointer;
-            transition: background 0.2s;
-        }
-        .copy-btn:hover { background: #00d4ff; color: #1a1a2e; }
-        .copy-btn.copied { background: #4caf50; color: #fff; border-color: #4caf50; }
+		    background: #0f3460;
+		    color: #e0e0e0;
+		    border: 1px solid #00d4ff;
+		    border-radius: 3px;
+		    padding: 2px 6px;
+		    font-size: 10px;
+		    cursor: pointer;
+		    transition: background 0.2s;
+		    vertical-align: middle;
+		}
+		.copy-btn:hover { background: #00d4ff; color: #1a1a2e; }
+		.copy-btn.copied { background: #4caf50; color: #fff; border-color: #4caf50; }   
         .no-creds { color: #555; font-size: 12px; margin-top: 8px; font-style: italic; }
     </style>
 </head>
@@ -694,74 +695,83 @@ https://xhamster.desi/videos/meri-randi-biwi-ko-4-lund-chiye-chudai-ke-liye-xhjJ
         }
 
         function renderLinks(links, text) {
-            const resultsDiv = document.getElementById('results');
-            const linkList = document.getElementById('linkList');
-            const count = document.getElementById('count');
-
-            linkList.innerHTML = '';
-            resultsDiv.style.display = 'block';
-
-            if (links.length === 0) {
-                count.textContent = 'No links found.';
-                return;
-            }
-
-            count.textContent = links.length + ' link(s) found.';
-
-            const credMap = parseCredLines(text);
-
-            links.forEach(link => {
-                const card = document.createElement('div');
-                card.className = 'link-card';
-
-                // The link itself
-                const a = document.createElement('a');
-                if (!link.includes('://')) {
-                    a.href = 'https://' + link;
-                } else {
-                    a.href = link;
-                }
-                a.target = '_blank';
-                a.rel = 'noopener noreferrer';
-                a.textContent = link;
-                card.appendChild(a);
-
-                // Check for credentials
-                const creds = credMap.get(link) || credMap.get(link.replace(/^https?:\/\//, '').replace(/^www\./, ''));
-
-                if (creds) {
-                    // Pair users and passes row-wise
-                    const maxRows = Math.max(creds.users.length, creds.passes.length);
-                    const table = document.createElement('table');
-                    table.className = 'creds-table';
-
-                    let thead = '<thead><tr><th>#</th><th>Username</th><th>Password</th><th></th><th></th></tr></thead>';
-                    let tbody = '';
-
-                    for (let i = 0; i < maxRows; i++) {
-                        const usr = creds.users[i] || '';
-                        const pass = creds.passes[i] || '';
-                        tbody += `<tr>
-                            <td>${i + 1}</td>
-                            <td>${usr || '<span style="color:#555">—</span>'}</td>
-                            <td>${pass || '<span style="color:#555">—</span>'}</td>
-                            <td>${usr ? `<button class="copy-btn" onclick="copyToClipboard('${usr}', this)">Copy</button>` : ''}</td>
-                            <td>${pass ? `<button class="copy-btn" onclick="copyToClipboard('${pass}', this)">Copy</button>` : ''}</td>
-                        </tr>`;
-                    }
-
-                    table.innerHTML = thead + '<tbody>' + tbody + '</tbody>';
-                    card.appendChild(table);
-                } else {
-                    const noCreds = document.createElement('div');
-                    noCreds.className = 'no-creds';
-                    noCreds.textContent = 'No credentials found';
-                    card.appendChild(noCreds);
-                }
-
-                linkList.appendChild(card);
-            });
-        }
+		    const resultsDiv = document.getElementById('results');
+		    const linkList = document.getElementById('linkList');
+		    const count = document.getElementById('count');
+		
+		    linkList.innerHTML = '';
+		    resultsDiv.style.display = 'block';
+		
+		    if (links.length === 0) {
+		        count.textContent = 'No links found.';
+		        return;
+		    }
+		
+		    count.textContent = links.length + ' link(s) found.';
+		    const credMap = parseCredLines(text);
+		
+		    links.forEach(link => {
+		        const card = document.createElement('div');
+		        card.className = 'link-card';
+		
+		        // ── Link row with copy button ──
+		        const linkRow = document.createElement('div');
+		        linkRow.style.cssText = 'display:flex;align-items:center;gap:8px;flex-wrap:wrap;';
+		
+		        const a = document.createElement('a');
+		        a.href = link.includes('://') ? link : 'https://' + link;
+		        a.target = '_blank';
+		        a.rel = 'noopener noreferrer';
+		        a.textContent = link;
+		        a.style.cssText = 'color:#00d4ff;text-decoration:none;word-break:break-all;font-size:14px;';
+		        a.onmouseover = () => a.style.textDecoration = 'underline';
+		        a.onmouseout = () => a.style.textDecoration = 'none';
+		
+		        const linkCopyBtn = document.createElement('button');
+		        linkCopyBtn.className = 'copy-btn';
+		        linkCopyBtn.textContent = 'cp';
+		        linkCopyBtn.onclick = function() { copyToClipboard(link, this); };
+		
+		        linkRow.appendChild(a);
+		        linkRow.appendChild(linkCopyBtn);
+		        card.appendChild(linkRow);
+		
+		        // ── Credentials ──
+		        const creds = credMap.get(link);
+		
+		        if (creds) {
+		            const maxRows = Math.max(creds.users.length, creds.passes.length);
+		            const table = document.createElement('table');
+		            table.className = 'creds-table';
+		
+		            let html = '<tbody>';
+		            for (let i = 0; i < maxRows; i++) {
+		                const usr = creds.users[i] || '';
+		                const pass = creds.passes[i] || '';
+		
+		                html += `<tr>
+		                    <td style="width:20px;color:#888;">${i + 1}.</td>
+		                    <td style="white-space:nowrap;">
+		                        ${usr ? `<span style="margin-right:6px;">${usr}</span><button class="copy-btn" onclick="copyToClipboard('${usr}', this)">cp</button>` : '<span style="color:#555">—</span>'}
+		                    </td>
+		                    <td style="white-space:nowrap;">
+		                        ${pass ? `<span style="margin-right:6px;">${pass}</span><button class="copy-btn" onclick="copyToClipboard('${pass}', this)">cp</button>` : '<span style="color:#555">—</span>'}
+		                    </td>
+		                </tr>`;
+		            }
+		            html += '</tbody>';
+		            table.innerHTML = html;
+		            card.appendChild(table);
+		        } else {
+		            const noCreds = document.createElement('div');
+		            noCreds.className = 'no-creds';
+		            noCreds.textContent = 'No credentials found';
+		            card.appendChild(noCreds);
+		        }
+		
+		        linkList.appendChild(card);
+		    });
+		}   
 
         function detectLinks() {
             const text = document.getElementById('inputText').value;
